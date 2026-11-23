@@ -15,7 +15,57 @@ window.TokoApp = (() => {
     { id: 7, name: 'Bubble tea naam 1', category: 'Bubble Tea', price: 0, desc: 'Korte beschrijving van de smaak komt hier.' },
     { id: 8, name: 'Bubble tea naam 2', category: 'Bubble Tea', price: 0, desc: 'Korte beschrijving van de smaak komt hier.' }
   ];
+// Plak hier de "Publish to web" CSV-link van de Google Sheet
+const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ71z-VERKLsagUOcuqCeDEO4JccBa33Be4StCU_V6TEHVlyvSfh2LGIjMcxMZEEJPK9hl4nl1PXAtt/pub?output=csv';
 
+let menuCache = [...defaultMenu]; // fallback als de sheet niet laadt
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+      } else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+async function loadMenu() {
+  if (!SHEET_CSV_URL) return;
+  try {
+    const res = await fetch(SHEET_CSV_URL);
+    if (!res.ok) throw new Error(res.status);
+    const [head, ...data] = parseCSV(await res.text());
+    const col = name => head.map(h => h.trim().toLowerCase()).indexOf(name);
+    const menu = data
+      .filter(r => r[col('naam')]?.trim())
+      .filter(r => (r[col('beschikbaar')] || 'ja').trim().toLowerCase() !== 'nee')
+      .map((r, i) => ({
+        id: i + 1,
+        name: r[col('naam')].trim(),
+        category: (r[col('categorie')] || '').trim(),
+        price: parseFloat((r[col('prijs')] || '0').replace(',', '.')) || 0,
+        desc: (r[col('beschrijving')] || '').trim(),
+        img: (r[col('foto')] || '').trim()
+      }));
+    if (menu.length) menuCache = menu;
+  } catch (err) {
+    console.warn('Menu uit Google Sheet laden mislukt, placeholders gebruikt.', err);
+  }
+}
+
+function getMenu() { return menuCache; }
+function saveMenu(menu) { menuCache = menu; renderMenu(); } // alleen tijdelijk
   let cart = [];
 
   function getMenu() {
@@ -156,6 +206,14 @@ window.TokoApp = (() => {
   function init() {
     document.querySelectorAll('[data-view]').forEach(el => {
       el.addEventListener('click', () => switchView(el.dataset.view));
+      async function init() {
+  // ... alles zoals het was, tot aan de laatste regels:
+  document.getElementById('menu-grid').innerHTML = '<p>Menu laden…</p>';
+  await loadMenu();
+  switchView(validViews.includes(hash) ? hash : 'home');
+  renderMenu();
+  renderCart();
+}
     });
 
     // Categoriekaarten op home: open het menu met die categorie
