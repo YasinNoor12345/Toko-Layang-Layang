@@ -1,9 +1,9 @@
 window.TokoApp = (() => {
-  // Nieuwe key zodat de placeholder-menukaart ook verschijnt bij bezoekers met oude opgeslagen data
-  const MENU_KEY = 'toko_layang_menu_v2';
+  // Plak hier de "Publish to web" CSV-link van de Google Sheet (leeg = placeholders)
+  const SHEET_CSV_URL = '';
   const ORDERS_KEY = 'toko_layang_orders';
 
-  // PLACEHOLDERS: vervang later door de echte producten.
+  // PLACEHOLDERS: worden gebruikt zolang SHEET_CSV_URL leeg is of de sheet niet laadt.
   // Optioneel veld "img": URL van een foto, bijv. img: 'fotos/nasi.jpg'
   const defaultMenu = [
     { id: 1, name: 'Gerecht naam 1', category: 'Gerechten', price: 0, desc: 'Korte beschrijving van het gerecht komt hier.' },
@@ -15,71 +15,66 @@ window.TokoApp = (() => {
     { id: 7, name: 'Bubble tea naam 1', category: 'Bubble Tea', price: 0, desc: 'Korte beschrijving van de smaak komt hier.' },
     { id: 8, name: 'Bubble tea naam 2', category: 'Bubble Tea', price: 0, desc: 'Korte beschrijving van de smaak komt hier.' }
   ];
-// Plak hier de "Publish to web" CSV-link van de Google Sheet
-const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ71z-VERKLsagUOcuqCeDEO4JccBa33Be4StCU_V6TEHVlyvSfh2LGIjMcxMZEEJPK9hl4nl1PXAtt/pub?output=csv';
 
-let menuCache = [...defaultMenu]; // fallback als de sheet niet laadt
-
-function parseCSV(text) {
-  const rows = [];
-  let row = [], cell = '', quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"') {
-        if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
-      } else cell += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ',') { row.push(cell); cell = ''; }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(cell); rows.push(row); row = []; cell = '';
-    } else cell += c;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows;
-}
-
-async function loadMenu() {
-  if (!SHEET_CSV_URL) return;
-  try {
-    const res = await fetch(SHEET_CSV_URL);
-    if (!res.ok) throw new Error(res.status);
-    const [head, ...data] = parseCSV(await res.text());
-    const col = name => head.map(h => h.trim().toLowerCase()).indexOf(name);
-    const menu = data
-      .filter(r => r[col('naam')]?.trim())
-      .filter(r => (r[col('beschikbaar')] || 'ja').trim().toLowerCase() !== 'nee')
-      .map((r, i) => ({
-        id: i + 1,
-        name: r[col('naam')].trim(),
-        category: (r[col('categorie')] || '').trim(),
-        price: parseFloat((r[col('prijs')] || '0').replace(',', '.')) || 0,
-        desc: (r[col('beschrijving')] || '').trim(),
-        img: (r[col('foto')] || '').trim()
-      }));
-    if (menu.length) menuCache = menu;
-  } catch (err) {
-    console.warn('Menu uit Google Sheet laden mislukt, placeholders gebruikt.', err);
-  }
-}
-
-function getMenu() { return menuCache; }
-function saveMenu(menu) { menuCache = menu; renderMenu(); } // alleen tijdelijk
   let cart = [];
 
-  function getMenu() {
-    const stored = localStorage.getItem(MENU_KEY);
-    if (!stored) {
-      localStorage.setItem(MENU_KEY, JSON.stringify(defaultMenu));
-      return [...defaultMenu];
+  let menuCache = [...defaultMenu];
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+        } else cell += c;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += c;
     }
-    return JSON.parse(stored);
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
   }
 
-  function saveMenu(menu) {
-    localStorage.setItem(MENU_KEY, JSON.stringify(menu));
-    renderMenu();
+  // Kolommen in de sheet: naam, categorie, prijs, beschrijving, foto, beschikbaar
+  async function loadMenu() {
+    if (!SHEET_CSV_URL) return;
+    try {
+      const res = await fetch(SHEET_CSV_URL);
+      if (!res.ok) throw new Error(res.status);
+      const [head, ...data] = parseCSV(await res.text());
+      const names = head.map(h => h.trim().toLowerCase());
+      const col = name => names.indexOf(name);
+      const menu = data
+        .filter(r => (r[col('naam')] || '').trim())
+        .filter(r => (r[col('beschikbaar')] || 'ja').trim().toLowerCase() !== 'nee')
+        .map((r, i) => ({
+          id: i + 1,
+          name: r[col('naam')].trim(),
+          category: (r[col('categorie')] || '').trim(),
+          price: parseFloat((r[col('prijs')] || '0').replace(',', '.')) || 0,
+          desc: (r[col('beschrijving')] || '').trim(),
+          img: (r[col('foto')] || '').trim()
+        }));
+      if (menu.length) menuCache = menu;
+    } catch (err) {
+      console.warn('Menu uit Google Sheet laden mislukt, placeholders gebruikt.', err);
+    }
+  }
+
+  function getMenu() { return menuCache; }
+
+  // Categorie-filter volgt de categorieën uit de sheet
+  function fillCategories() {
+    const select = document.getElementById('menu-category');
+    if (!select) return;
+    const cats = [...new Set(menuCache.map(m => m.category).filter(Boolean))];
+    select.innerHTML = '<option value="alle">Alle categorieën</option>' +
+      cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
   }
 
   function getOrders() {
@@ -203,17 +198,9 @@ function saveMenu(menu) { menuCache = menu; renderMenu(); } // alleen tijdelijk
     `).join('');
   }
 
-  function init() {
+  async function init() {
     document.querySelectorAll('[data-view]').forEach(el => {
       el.addEventListener('click', () => switchView(el.dataset.view));
-      async function init() {
-  // ... alles zoals het was, tot aan de laatste regels:
-  document.getElementById('menu-grid').innerHTML = '<p>Menu laden…</p>';
-  await loadMenu();
-  switchView(validViews.includes(hash) ? hash : 'home');
-  renderMenu();
-  renderCart();
-}
     });
 
     // Categoriekaarten op home: open het menu met die categorie
@@ -258,11 +245,16 @@ function saveMenu(menu) { menuCache = menu; renderMenu(); } // alleen tijdelijk
     const validViews = ['home', 'menu', 'bestellen', 'security'];
     const hash = window.location.hash.replace('#', '');
     switchView(validViews.includes(hash) ? hash : 'home');
-    renderMenu();
     renderCart();
+
+    const grid = document.getElementById('menu-grid');
+    if (SHEET_CSV_URL && grid) grid.innerHTML = '<p>Menu laden…</p>';
+    await loadMenu();
+    fillCategories();
+    renderMenu();
   }
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { getMenu, saveMenu, getOrders, saveOrders, formatPrice, switchView, addToCart, changeQty, removeFromCart };
+  return { getMenu, getOrders, saveOrders, formatPrice, esc, switchView, addToCart, changeQty, removeFromCart };
 })();
