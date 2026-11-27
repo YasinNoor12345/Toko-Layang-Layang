@@ -12,8 +12,8 @@ The new [website](https://yasinnoor12345.github.io/Toko-Layang-Layang/) of Toko 
 - [M) Uitleg en samenwerking](https://github.com/TEAM/REPO/issues/NUMMER-M)
 
 ## Zo gebruik je het
-1. [Waar begin je?]
-2. [Wat doe je en wat zie je daarna?]
+1. [Je opent de link naar de website]
+2. [Als je in de website zit kan je zelf navigeren rond de website]
 
 ## Code en demo
 - [Broncode](https://github.com/TEAM/REPO)
