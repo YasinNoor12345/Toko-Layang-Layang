@@ -3,7 +3,7 @@ The new [website](https://yasinnoor12345.github.io/Toko-Layang-Layang/) of Toko 
 # [Website: Toko Layang Layang]
 
 ## Klantwens
-[Wie is de klant en wat wil die kunnen doen?]
+[De klant is José Perfors van Toko Layang Layang en zij wilt een betere website voor haar bedrijf]
 
 ## Hoofdissues
 - [D) Klantvraag en ontwerp](https://github.com/TEAM/REPO/issues/NUMMER-D)
