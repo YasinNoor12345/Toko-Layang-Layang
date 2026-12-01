@@ -144,25 +144,48 @@ window.TokoApp = (() => {
     if (featured) featured.innerHTML = menu.slice(0, 4).map(dishCard).join('');
   }
 
-  function addToCart(id) {
+  // 1. Invoer & verwerking: prijs berekenen op basis van grammen (standaard 100g per portie)
+  function berekenPrijsPerGram(prijsPer100Gram, aantalGram) {
+    return (aantalGram / 100) * prijsPer100Gram;
+  }
+
+  function addToCart(id, grams = 100) {
     const dish = getMenu().find(d => d.id === id);
     if (!dish) return;
-    const existing = cart.find(c => c.id === id);
-    if (existing) existing.qty += 1;
-    else cart.push({ ...dish, qty: 1 });
+
+    const validGrams = Math.max(50, Number(grams) || 100);
+    const linePrice = berekenPrijsPerGram(dish.price, validGrams);
+
+    const existing = cart.find(c => c.id === id && c.grams === validGrams);
+    if (existing) {
+      existing.qty += 1;
+      existing.linePrice = berekenPrijsPerGram(dish.price, existing.grams) * existing.qty;
+    } else {
+      cart.push({
+        ...dish,
+        qty: 1,
+        grams: validGrams,
+        linePrice
+      });
+    }
     renderCart();
   }
 
-  function changeQty(id, delta) {
-    const item = cart.find(c => c.id === id);
+  function changeQty(id, delta, grams = null) {
+    const item = cart.find(c => c.id === id && (grams === null || c.grams === grams));
     if (!item) return;
+
     item.qty += delta;
-    if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+    if (item.qty <= 0) {
+      cart = cart.filter(c => !(c.id === id && (grams === null || c.grams === grams)));
+    } else {
+      item.linePrice = berekenPrijsPerGram(item.price, item.grams) * item.qty;
+    }
     renderCart();
   }
 
-  function removeFromCart(id) {
-    cart = cart.filter(item => item.id !== id);
+  function removeFromCart(id, grams = null) {
+    cart = cart.filter(item => !(item.id === id && (grams === null || item.grams === grams)));
     renderCart();
   }
 
@@ -172,7 +195,7 @@ window.TokoApp = (() => {
     const countEl = document.getElementById('cart-count');
 
     const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
-    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const totalPrice = cart.reduce((sum, item) => sum + item.linePrice, 0);
 
     countEl.textContent = totalCount;
     totalEl.textContent = formatPrice(totalPrice);
@@ -184,15 +207,15 @@ window.TokoApp = (() => {
 
     container.innerHTML = cart.map(item => `
       <div class="cart-row">
-        <span>${esc(item.name)}</span>
+        <span>${esc(item.name)} (${item.grams}g)</span>
         <div>
           <span class="qty">
-            <button aria-label="Minder" onclick="TokoApp.changeQty(${item.id}, -1)">−</button>
+            <button aria-label="Minder" onclick="TokoApp.changeQty(${item.id}, -1, ${item.grams})">−</button>
             ${item.qty}
-            <button aria-label="Meer" onclick="TokoApp.changeQty(${item.id}, 1)">+</button>
+            <button aria-label="Meer" onclick="TokoApp.changeQty(${item.id}, 1, ${item.grams})">+</button>
           </span>
-          <strong>${formatPrice(item.price * item.qty)}</strong>
-          <button class="btn danger" aria-label="Verwijderen" onclick="TokoApp.removeFromCart(${item.id})">X</button>
+          <strong>${formatPrice(item.linePrice)}</strong>
+          <button class="btn danger" aria-label="Verwijderen" onclick="TokoApp.removeFromCart(${item.id}, ${item.grams})">X</button>
         </div>
       </div>
     `).join('');
@@ -230,7 +253,7 @@ window.TokoApp = (() => {
         pickupTime: document.getElementById('pickup-time').value,
         notes: document.getElementById('order-notes').value,
         items: [...cart],
-        total: cart.reduce((sum, i) => sum + i.price * i.qty, 0),
+        total: cart.reduce((sum, i) => sum + i.linePrice, 0),
         status: 'Nieuw'
       });
       saveOrders(orders);
@@ -251,10 +274,4 @@ window.TokoApp = (() => {
     if (SHEET_CSV_URL && grid) grid.innerHTML = '<p>Menu laden…</p>';
     await loadMenu();
     fillCategories();
-    renderMenu();
-  }
-
-  document.addEventListener('DOMContentLoaded', init);
-
-  return { getMenu, getOrders, saveOrders, formatPrice, esc, switchView, addToCart, changeQty, removeFromCart };
-})();
+    render
