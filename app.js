@@ -2,7 +2,7 @@ window.TokoApp = (() => {
   // Bron van het menu: het CSV-bestand in de repo, of later de "Publish to web" CSV-link van Google Sheets.
   const MENU_URL = 'Database_Toko_Layang_Layang_-_Menu.csv';
   // WhatsApp-nummer van de toko, internationaal en zonder + of spaties (bijv. 31612345678)
-  const WHATSAPP_NUMBER = '';
+  const WHATSAPP_NUMBER = '06 82371056';
   // Vanaf zoveel eenheden (stuks, of porties van 100 g) tonen we "bijna op"
   const LOW_STOCK = 5;
 
