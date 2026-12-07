@@ -7,7 +7,7 @@ The new [website](https://yasinnoor12345.github.io/Toko-Layang-Layang/) of Toko 
 
 ## Hoofdissues
 - [D) Klantvraag en ontwerp](https://github.com/YasinNoor12345/Toko-Layang-Layang/issues/15)
-- [E) Bouw en eerste tests](https://github.com/TEAM/REPO/issues/NUMMER-E)
+- [E) Bouw en eerste tests](https://github.com/YasinNoor12345/Toko-Layang-Layang/issues/16)
 - [I) Verbetering en hertests](https://github.com/TEAM/REPO/issues/NUMMER-I)
 - [M) Uitleg en samenwerking](https://github.com/TEAM/REPO/issues/NUMMER-M)
 
