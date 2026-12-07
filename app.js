@@ -147,7 +147,37 @@ window.TokoApp = (() => {
     document.getElementById('featured-grid').innerHTML = menu.filter(d => d.stock !== 0).slice(0, 4).map(dishCard).join('');
   }
 
- function addToCart(key) {
+  let toastTimer = null;
+
+  function showToast(message) {
+    let el = document.getElementById('cart-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'cart-toast';
+      el.setAttribute('role', 'status');
+      el.style.cssText = [
+        'position:fixed',
+        'bottom:1.25rem',
+        'right:1.25rem',
+        'z-index:50',
+        'background:#271b4d',
+        'color:#fff',
+        'padding:0.75rem 1.1rem',
+        'border-radius:999px',
+        'box-shadow:0 6px 20px rgba(0,0,0,0.2)',
+        'font-weight:600'
+      ].join(';');
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.style.display = 'none';
+    }, 2500);
+  }
+
+  function addToCart(key) {
     const d = find(key);
     if (!d || stockLeft(d) <= 0) return;
     const line = cart.find(c => c.key === key);
@@ -155,7 +185,7 @@ window.TokoApp = (() => {
     renderCart(); renderMenu();
     showToast(`${d.name} toegevoegd aan winkelwagen`);
   }
- 
+
   function changeQty(key, delta) {
     const d = find(key), line = cart.find(c => c.key === key);
     if (!d || !line || (delta > 0 && stockLeft(d) <= 0)) return;
@@ -275,36 +305,6 @@ window.TokoApp = (() => {
     document.getElementById('menu-grid').innerHTML = '<p>Menu laden…</p>';
     renderCart();
     await refresh();
-
-    let toastTimer = null;
-
-  function showToast(message) {
-    let el = document.getElementById('cart-toast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'cart-toast';
-      el.setAttribute('role', 'status');
-      el.style.cssText = [
-        'position:fixed',
-        'bottom:1.25rem',
-        'right:1.25rem',
-        'z-index:50',
-        'background:#271b4d',
-        'color:#fff',
-        'padding:0.75rem 1.1rem',
-        'border-radius:999px',
-        'box-shadow:0 6px 20px rgba(0,0,0,0.2)',
-        'font-weight:600'
-      ].join(';');
-      document.body.appendChild(el);
-    }
-    el.textContent = message;
-    el.style.display = 'block';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      el.style.display = 'none';
-    }, 2500);
-  }
   }
 
   document.addEventListener('DOMContentLoaded', init);
