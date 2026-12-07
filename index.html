@@ -22,7 +22,7 @@
       <button class="nav-btn active" data-view="home">Home</button>
       <button class="nav-btn" data-view="menu">Menu</button>
       <button class="nav-btn nav-cta" data-view="bestellen">Bestellen (<span id="cart-count">0</span>)</button>
-      <button class="nav-btn" data-view="security">Beheer</button>
+      <button class="nav-btn" data-view="voorraad">Voorraad</button>
     </nav>
   </header>
 
@@ -47,12 +47,7 @@
       <div class="batik" aria-hidden="true"></div>
 
       <h2 class="section-title">Wat wil je eten?</h2>
-      <div class="cat-grid">
-        <button class="cat-card" data-view="menu" data-cat="Gerechten"><strong>Gerechten</strong><span>Nasi, bami, rendang en meer</span></button>
-        <button class="cat-card" data-view="menu" data-cat="Voordeelmenu's"><strong>Voordeelmenu's</strong><span>Een complete maaltijd</span></button>
-        <button class="cat-card" data-view="menu" data-cat="Rijsttafels"><strong>Rijsttafels</strong><span>Samen delen aan tafel</span></button>
-        <button class="cat-card" data-view="menu" data-cat="Bubble Tea"><strong>Bubble Tea</strong><span>Koud, zoet en vers</span></button>
-      </div>
+      <div id="cat-grid" class="cat-grid"></div>
 
       <!-- PLACEHOLDER: special, pas titel, tekst en prijs aan -->
       <div class="special">
@@ -99,10 +94,6 @@
         <input type="text" id="menu-search" placeholder="Zoek een gerecht...">
         <select id="menu-category">
           <option value="alle">Alle categorieën</option>
-          <option value="Gerechten">Gerechten</option>
-          <option value="Voordeelmenu's">Voordeelmenu's</option>
-          <option value="Rijsttafels">Rijsttafels</option>
-          <option value="Bubble Tea">Bubble Tea</option>
         </select>
       </div>
       <div id="menu-grid" class="menu-grid"></div>
@@ -130,7 +121,7 @@
           </label>
           <label>
             Gewenste afhaaltijd
-            <input type="time" id="pickup-time" required>
+            <input type="time" id="pickup-time" min="12:00" max="20:30" required>
           </label>
           <label>
             Opmerkingen (bijv. extra sambal)
@@ -142,64 +133,19 @@
       </div>
     </section>
 
-    <!-- VIEW 4: BEHEER -->
-    <section id="view-security" class="view">
-      <h2 class="section-title">Beheer</h2>
-
-      <form id="login-form" class="card login-box">
-        <h3>Medewerkerslogin</h3>
-        <label>
-          Wachtwoord
-          <input type="password" id="admin-password" required placeholder="Wachtwoord">
-        </label>
-        <button type="submit" class="btn primary">Inloggen</button>
-        <p id="login-error" class="error-text" role="alert"></p>
-      </form>
-
-      <div id="admin-panel" class="hidden">
-        <div class="admin-header">
-          <span>Ingelogd als beheerder</span>
-          <button id="logout-btn" class="btn secondary">Uitloggen</button>
-        </div>
-
-        <div class="order-layout">
-          <form id="add-dish-form" class="card">
-            <h3>Nieuw gerecht toevoegen</h3>
-            <label>
-              Naam gerecht
-              <input type="text" id="dish-name" required>
-            </label>
-            <label>
-              Categorie
-              <select id="dish-category">
-                <option value="Gerechten">Gerechten</option>
-                <option value="Voordeelmenu's">Voordeelmenu's</option>
-                <option value="Rijsttafels">Rijsttafels</option>
-                <option value="Bubble Tea">Bubble Tea</option>
-              </select>
-            </label>
-            <label>
-              Prijs (€)
-              <input type="number" id="dish-price" step="0.05" min="0.50" required>
-            </label>
-            <label>
-              Beschrijving
-              <input type="text" id="dish-desc" required>
-            </label>
-            <button type="submit" class="btn primary">Toevoegen aan menu</button>
-          </form>
-
-          <div class="card">
-            <h3>Huidige menukaart beheren</h3>
-            <ul id="admin-menu-list" class="admin-list"></ul>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top: 1.5rem;">
-          <h3>Binnengekomen bestellingen</h3>
-          <div id="admin-orders-list"></div>
-        </div>
+    <!-- VIEW 4: VOORRAAD (voor medewerkers) -->
+    <section id="view-voorraad" class="view">
+      <h2 class="section-title">Voorraad</h2>
+      <p id="stock-summary"></p>
+      <div class="filter-bar">
+        <select id="stock-filter">
+          <option value="alle">Alle gerechten</option>
+          <option value="laag">Alleen uitverkocht of bijna op</option>
+        </select>
+        <button id="stock-refresh" class="btn secondary" type="button">Vernieuwen</button>
+        <a id="sheet-link" class="btn primary" href="#" target="_blank" rel="noopener">Voorraad aanpassen in Google Sheet</a>
       </div>
+      <div id="stock-list" class="card"></div>
     </section>
   </main>
 

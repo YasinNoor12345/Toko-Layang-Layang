@@ -268,3 +268,15 @@ label { font-weight: 500; display: block; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Voorraad */
+.btn:disabled, .qty button:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn { text-decoration: none; display: inline-block; text-align: center; }
+.dish-card.soldout { opacity: 0.7; }
+.stock-note { color: var(--magenta) !important; font-weight: 700; }
+.unit { color: var(--muted); font-size: 0.82rem; }
+.chip { padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-right: 0.4rem; }
+.chip-out { background: #f8d7da; color: #8a1c24; }
+.chip-low { background: var(--mustard); color: var(--purple-dark); }
+.chip-ok { background: #d6efe0; color: #1e5c36; }
+.chip-untracked { background: #ece6f6; color: var(--muted); }

@@ -1,0 +1,83 @@
+Naam van gerecht,Beschrijving,Soort gerecht,Prijs,Eenheid,Image,Beschikbaar ,Voorraad 
+Daging Smoor,Rundvlees in zoete ketjapsaus,Vlees,"3,35",per 100 gram,,,2000
+Daging Gulai,Rundvlees in kruidige saus,Vlees,"3,35",per 100 gram,,,2000
+Daging Rendang,Rundvlees in pittige kokossaus,Vlees,"3,35",per 100 gram,,,2000
+Daging Blado,Rundvlees in pittige saus met peteh,Vlees,"3,35",per 100 gram,,,2000
+Rempeng Ketjap,Kruidige runderballetjes in zoet pikante ketjap,Vlees,"3,35",per 100 gram,,,2000
+Goelee Kambing,Gestoofd jong geitenvlees in kruidige saus,Vlees,"3,35",per 100 gram,,,2000
+Ayam Ketjap,Kipfilet in zoete ketjapsaus,Vlees,"3,35",per 100 gram,,,2000
+Ayam Kerrie,Kipfilet in milde kerriesaus,Vlees,"3,35",per 100 gram,,,2000
+Ayam Pedas,Kipfilet in pittige saus,Vlees,"3,35",per 100 gram,,,2000
+Ayam Cashew,Kipfilet in gember-honingsaus met cashewnoten,Vlees,"3,35",per 100 gram,,,2000
+Ikan Bali,Gebakken makreel in pittige saus,Vis,"3,35",per 100 gram,,,2000
+Udang Peteh,Gamba’s in pittige saus met peteh,Gamba's,4,per 100 gram,,,2000
+Udang Manis,Gamba’s in tomaten-knoflooksaus,Gamba's,4,per 100 gram,,,2000
+Saté Ayam,Kipsaté met satésaus,Saté (Kip),2,per stuk,,,12
+Saté Kambing,Saté van geitenbiefstuk in ketjapsaus,Saté (Geit),"2,4",per stuk,,,12
+Tempé Manis,Gebakken tempé in zoet pikante saus,Tempé,"2,95",per 100 gram,,,2000
+Sambal Goreng Tempé,Gebakken tempé in pittige saus,Tempé,"2,95",per 100 gram,,,2000
+Tahu Kerrie,Gebakken tofu in milde kerriesaus,Tahu,"2,5",per 100 gram,,,2000
+Sticky Tofu,Tofu in zoet pikante saus,Tahu,"2,5",per 100 gram,,,2000
+Sayur Lodeh,Gemengde groenten in kokossaus,Groente,"2,25",per 100 gram,,,2000
+Sambal Goreng Boontjes,Sperziebonen in pittige saus,Groente,"2,25",per 100 gram,,,2000
+Orak Arik,Roergebakken spitskool met ei,Groente,"2,25",per 100 gram,,,2000
+Tjap Tjoy,Roergebakken groenten in oestersaus,Groente,"2,25",per 100 gram,,,2000
+Groente Curry,Gemengde groenten in milde currysaus,Groente,"2,25",per 100 gram,,,2000
+Kerrie Kousenband,Kousenband in milde kerriesaus,Groente,"2,25",per 100 gram,,,2000
+Atjar Ketimun,Zoetzure komkommersalade,Groente,"2,25",per 100 gram,,,2000
+Terung Goreng,In zoet pikante saus gesmoorde aubergine,Groente (Luxe),"2,5",per 100 gram,,,2000
+Oseng Oseng,Boontjes met tempé en tahu in zoet pikante saus,Groente (Luxe),"2,5",per 100 gram,,,2000
+Tahu Taugé,Roergebakken taugé met tofublokjes,Groente (Luxe),"2,5",per 100 gram,,,2000
+Sambal Goreng Telor,Ei in pittige saus,Ei,"1,6",per stuk,,,12
+Telor Kuning,Ei in milde saus,Ei,"1,6",per stuk,,,12
+Nasi Putih,Gestoomde geurige jasmijn rijst,Basis,"1,55",per 100 gram,,,2000
+Nasi Kuning,Gestoomde mild kruidige rijst,Basis,"1,55",per 100 gram,,,2000
+Nasi Goreng,Pikant gebakken rijst,Basis,"1,55",per 100 gram,,,2000
+Mie Goreng,Gebakken eiernoedels,Basis,"1,55",per 100 gram,,,2000
+Bihun Goreng,Gebakken rijstnoedels,Basis,"1,55",per 100 gram,,,2000
+Kerrie Aardappel,Aardappel in milde kerriesaus,Basis,"1,55",per 100 gram,,,2000
+Risolles Kip ,,Snacks,3,per stuk ,,,12
+Lemper KIp,,Snacks,3,per stuk ,,,12
+Lemper Tonijn ,,Snacks,3,per stuk ,,,12
+Loempia Kip ,,Snacks,3,per stuk ,,,12
+Pastei Kip ,,Snacks,3,per stuk ,,,12
+Pastei Rund ,,Snacks,3,per stuk ,,,12
+Pastei Vega ,,Snacks,3,per stuk ,,,12
+Bapao Kip ,,Snacks,3,per stuk ,,,12
+Bapao Rund ,,Snacks,3,per stuk ,,,12
+Bapao Vega ,,Snacks,3,per stuk ,,,12
+Indische Kroket Rund ,,Snacks,3,per stuk ,,,12
+Martabak Kip ,,Snacks,3,per stuk ,,,12
+Krupuk (Garnalen),,Krupuk,"1,25",per zakje ,,,12
+Krupuk (Cassave),,Krupuk,"1,6",per zakje ,,,12
+Saté saus ,,Satésaus,"1,75",per 100 gram ,,,2000
+Dadar Gulung ,,Zoete snacks,"2,5",per stuk ,,,12
+Kue Lapis,,Zoete snacks,"2,5",per stuk ,,,12
+Klepon ,,Zoete snacks,"2,5",per stuk ,,,12
+Onde Onde,,Zoete snacks,"2,5",per stuk ,,,12
+Pisang Goreng,,Zoete snacks,"2,5",per stuk ,,,12
+Lemper Vega ,,Zoete snacks,3,per stuk ,,,12
+Spekkoek ,,Spekkoek,"2,25",puntje ,,,12
+Spekkoek ,,Spekkoek,"4,25",kwart ,,,12
+Spekkoek ,,Spekkoek,"8,5",half ,,,12
+Spekkoek ,,Spekkoek,15,heel,,,12
+Singa Bier ,,Drinken,"2,35",per blikje,,,12
+Chang Bier,,Drinken,"2,35",per blikje,,,12
+bintang bier,,Drinken,"2,35",per blikje,,,12
+Fernandes blauw,,Drinken,2,per blikje,,,12
+Fernandes groen,,Drinken,2,per blikje,,,12
+Fernandes rood,,Drinken,2,per blikje,,,12
+Coca Cola ,,Drinken,2,per blikje,,,12
+Coca Cola zero,,Drinken,2,per blikje,,,12
+7-up,,Drinken,2,per blikje,,,12
+Fanta sinas,,Drinken,2,per blikje,,,12
+Old jamaica,,Drinken,"2,5",per blikje,,,12
+Gingerbeer,,Drinken,2,per blikje,,,12
+Lipton ice tea original,,Drinken,2,per blikje,,,12
+Lipton ice tea green,,Drinken,"2,5",per blikje,,,12
+Foco coconut water (33cl),,Drinken,"2,5",per blikje,,,12
+Foco tamarinde,,Drinken,"2,5",per blikje,,,12
+Foco thai tea,,Drinken,"2,5",per blikje,,,12
+Foco mangosteen,,Drinken,"2,5",per blikje,,,12
+Foco pasion fruit,,Drinken,"2,5",per blikje,,,12
+Water (50cl),,Drinken,"2,4",per blikje,,,12
