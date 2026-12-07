@@ -6,7 +6,7 @@ The new [website](https://yasinnoor12345.github.io/Toko-Layang-Layang/) of Toko 
 [De klant is José Perfors van Toko Layang Layang en zij wilt een betere website voor haar bedrijf]
 
 ## Hoofdissues
-- [D) Klantvraag en ontwerp](https://github.com/YasinNoor12345/Toko-Layang-Layang/blob/main/README.md)
+- [D) Klantvraag en ontwerp](https://github.com/YasinNoor12345/Toko-Layang-Layang/issues/15)
 - [E) Bouw en eerste tests](https://github.com/TEAM/REPO/issues/NUMMER-E)
 - [I) Verbetering en hertests](https://github.com/TEAM/REPO/issues/NUMMER-I)
 - [M) Uitleg en samenwerking](https://github.com/TEAM/REPO/issues/NUMMER-M)
