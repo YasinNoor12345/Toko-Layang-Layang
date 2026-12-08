@@ -1,9 +1,9 @@
 # Toko-Layang-Layang
 The new website(https://yasinnoor12345.github.io/Toko-Layang-Layang/) of Toko Layang Layang
-# [Website: Toko Layang Layang]
+# Website: Toko Layang Layang
 
-## 
-Klantwens[De klant is José Perfors van Toko Layang Layang en zij wilt een betere website voor haar bedrijf
+## Klantwens 
+De klant is José Perfors van Toko Layang Layang en zij wilt een betere website voor haar bedrijf
 
 ## Hoofdissues
 - [D) Klantvraag en ontwerp](https://github.com/YasinNoor12345/Toko-Layang-Layang/issues/15)
