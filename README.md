@@ -18,3 +18,7 @@ The new [website](https://yasinnoor12345.github.io/Toko-Layang-Layang/) of Toko 
 ## Code en demo
 - [Broncode](https://github.com/TEAM/REPO)
 - [Open de demo](https://JULLIE-DEMO)
+
+## Database spreadsheet'
+
+- [Database](https://docs.google.com/spreadsheets/d/1KjdAtelA08z6f8zrVu1GZxKzV8GqkKmj4UMFK_GupA0/edit?pli=1&gid=0#gid=0)
