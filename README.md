@@ -37,8 +37,8 @@ De nieuwe website vervangt de huidige online omgeving en richt zich op een beter
 2. Als je in de website zit kan je zelf navigeren rond de website
 
 ## Code en demo
-- [Broncode]((https://github.com/YasinNoor12345/Toko-Layang-Layang.git))
-- [Open de demo]((https://yasinnoor12345.github.io/Toko-Layang-Layang/))
+- [Broncode](https://github.com/YasinNoor12345/Toko-Layang-Layang.git)
+- [Open de demo](https://yasinnoor12345.github.io/Toko-Layang-Layang/)
 
 ## Database spreadsheet
 
