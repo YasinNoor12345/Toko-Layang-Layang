@@ -4,81 +4,99 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Toko Layang Layang Sassenheim | Maleisische & Indonesische gerechten</title>
+  <meta name="description" content="Authentieke Maleisische en Indonesische gerechten, vers bereid in Sassenheim. Bestel online en haal warm op.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- PLACEHOLDER: actiebanner, pas de tekst aan (bijv. "Er is weer Gado Gado!") -->
-  <div class="announce">Er is weer Gado Gado! Bestel online en haal warm op.</div>
+  <!-- Top Announcement Bar -->
+  <div id="announce-bar" class="announce">
+    <span>Er is weer Gado Gado! Bestel online en haal warm op.</span>
+    <button aria-label="Sluiten" onclick="this.parentElement.style.display='none'">✕</button>
+  </div>
 
+  <!-- Sticky Header -->
   <header class="topbar">
-    <button class="brand" data-view="home" aria-label="Naar home">
-      <span class="brand-name">Toko Layang Layang</span>
-      <span class="brand-sub">Malaysian & Indonesian food</span>
-    </button>
-    <nav class="nav-links" aria-label="Hoofdmenu">
-      <button class="nav-btn active" data-view="home">Home</button>
-      <button class="nav-btn" data-view="menu">Menu</button>
-      <button class="nav-btn nav-cta" data-view="bestellen">Bestellen (<span id="cart-count">0</span>)</button>
-      <button class="nav-btn" data-view="voorraad">Voorraad</button>
-    </nav>
+    <div class="topbar-inner">
+      <button class="brand" data-view="home" aria-label="Naar home">
+        <span class="brand-name">Toko Layang Layang</span>
+        <span class="brand-sub">Malaysian & Indonesian food</span>
+      </button>
+      <nav class="nav-links" aria-label="Hoofdmenu">
+        <button class="nav-btn active" data-view="home">Home</button>
+        <button class="nav-btn" data-view="menu">Menu</button>
+        <button class="nav-btn" data-view="home" onclick="document.getElementById('info-sectie').scrollIntoView({behavior:'smooth'})">Over ons & Info</button>
+      </nav>
+      <div class="header-actions">
+        <a href="tel:0682371056" class="phone-link">06 82371056</a>
+        <button class="nav-cta" data-view="bestellen" aria-label="Winkelwagen">
+          Bestellen <span id="cart-badge" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
   </header>
 
   <main class="container">
-    <!-- VIEW 1: HOME -->
+    <!-- VIEW: HOME -->
     <section id="view-home" class="view active">
       <div class="hero">
-        <div class="hero-text">
-          <h1>Maleisisch en Indonesisch eten, vers uit de keuken van Sassenheim</h1>
-          <p>Authentieke gerechten, dagelijks vers bereid. Bestel online en haal je bestelling warm op.</p>
+        <div class="hero-content">
+          <span class="eyebrow">Authentiek Maleisisch & Indonesisch</span>
+          <h1>Waar heb je vandaag trek in?</h1>
+          <p>Dagelijks vers bereid met originele familierecepten. Bestel eenvoudig online en haal je maaltijd warm af in onze toko.</p>
+          <div class="hero-search">
+            <input type="text" id="hero-search-input" placeholder="Zoek een gerecht...">
+            <button class="btn primary" onclick="TokoApp.searchFromHero()">Zoeken</button>
+          </div>
           <div class="hero-actions">
-            <button class="btn accent" data-view="bestellen">Direct bestellen</button>
-            <button class="btn ghost" data-view="menu">Bekijk het menu</button>
+            <button class="btn accent" data-view="menu">Bekijk volledig menu</button>
           </div>
         </div>
-        <!-- PLACEHOLDER: vervang door echte foto (zet bij .ph een background-image in style.css) -->
         <div class="hero-visual">
-          <div class="ph ph-hero"><span>Hoofdfoto gerecht</span></div>
-          <div class="hero-badge">Special van de week</div>
+          <div class="collage-grid">
+            <div class="ph ph-img"><span>Foto</span></div>
+            <div class="ph ph-img"><span>Foto</span></div>
+            <div class="ph ph-img"><span>Foto</span></div>
+          </div>
+          <div class="hero-badge">Vers bereid in Sassenheim</div>
         </div>
       </div>
-      <div class="batik" aria-hidden="true"></div>
 
-      <h2 class="section-title">Wat wil je eten?</h2>
-      <div id="cat-grid" class="cat-grid"></div>
+      <div class="categories-scrollable">
+        <div id="cat-grid" class="cat-grid"></div>
+      </div>
 
-      <!-- PLACEHOLDER: special, pas titel, tekst en prijs aan -->
+      <!-- Weekly Special -->
       <div class="special">
-        <div class="ph ph-special"><span>Foto special</span></div>
+        <div class="ph ph-special"><span>Special Foto</span></div>
         <div class="special-body">
-          <span class="tag">Special</span>
-          <h2>Naam van de special</h2>
-          <p>Korte omschrijving van de special van deze week komt hier.</p>
-          <button class="btn accent" data-view="menu">Bekijk het menu</button>
+          <span class="tag">Special van de week</span>
+          <h2>Ajam Paniki & Gele Rijst</h2>
+          <p>Malse kip in een kruidige, lichtpittige kokossaus, geserveerd met geurige gele rijst. Beperkt beschikbaar deze week.</p>
+          <button class="btn accent" data-view="menu" onclick="document.getElementById('menu-search').value='Paniki'; TokoApp.applyFilters();">Bestel Special</button>
         </div>
       </div>
 
       <h2 class="section-title">Onze favorieten</h2>
       <div id="featured-grid" class="menu-grid"></div>
 
-      <h2 class="section-title">Wat gasten zeggen</h2>
+      <h2 class="section-title">Wat onze gasten zeggen</h2>
       <div class="info-grid">
-        <!-- PLACEHOLDER: echte reviews -->
-        <blockquote class="card review">“Catering for 18 people last Sunday.Everyone was full of praise for the food.Flavorful. Delicious. Everything was finished.The service was excellent”<cite>Roly Oudshoorn</cite></blockquote>
+        <blockquote class="card review">“Catering for 18 people last Sunday. Everyone was full of praise for the food. Flavorful. Delicious. Everything was finished. The service was excellent”<cite>Roly Oudshoorn</cite></blockquote>
         <blockquote class="card review">“De lekkerste Aziatische maaltijden, fijne service en altijd bereid om mee te denken!”<cite>Marissa van Steijn</cite></blockquote>
         <blockquote class="card review">“Een zeer ingetogen winkel met afhaalmaaltijden, logenstraft een glorieuze eetervaring. Zeer authentiek. Heerlijke smaken. Vriendelijk en behulpzaam personeel. De moeite waard om naar Sassenheim te gaan!”<cite>Emma E</cite></blockquote>
       </div>
 
-      <div class="info-grid info-band">
+      <div id="info-sectie" class="info-grid info-band">
         <div class="card">
           <h3>Openingstijden</h3>
           <p>Di t/m Zo: 12:00 – 20:30<br>Maandag gesloten</p>
         </div>
         <div class="card">
           <h3>Afhalen & Catering</h3>
-          <p>Bestel eenvoudig online en haal je bestelling warm op bij onze toko.</p>
+          <p>Bestel eenvoudig online en haal je bestelling warm op bij onze toko. Voor catering, neem telefonisch contact op.</p>
         </div>
         <div class="card">
           <h3>Adres & contact</h3>
@@ -87,72 +105,167 @@
       </div>
     </section>
 
-    <!-- VIEW 2: MENU -->
+    <!-- VIEW: MENU -->
     <section id="view-menu" class="view">
-      <h2 class="section-title">Ons menu</h2>
-      <div class="filter-bar">
-        <input type="text" id="menu-search" placeholder="Zoek een gerecht...">
-        <select id="menu-category">
-          <option value="alle">Alle categorieën</option>
-        </select>
+      <div class="menu-header">
+        <div class="breadcrumbs">Home / Menu</div>
+        <div class="menu-title-row">
+          <h1 class="page-title">Ons Menu</h1>
+          <span id="menu-counter" class="menu-counter">0 gerechten beschikbaar</span>
+        </div>
+        <input type="text" id="menu-search" class="large-search" placeholder="Zoek op gerecht of ingrediënt...">
       </div>
-      <div id="menu-grid" class="menu-grid"></div>
+
+      <div class="menu-layout">
+        <!-- Sidebar Filters -->
+        <aside class="filter-sidebar">
+          <div class="filter-header">
+            <h3>Filters</h3>
+            <button class="btn-text" onclick="TokoApp.resetFilters()">Wis alles</button>
+          </div>
+          
+          <div class="filter-group">
+            <h4>Categorie</h4>
+            <div id="filter-categories" class="checkbox-list"></div>
+          </div>
+
+          <div class="filter-group">
+            <h4>Prijs (Max)</h4>
+            <div class="price-slider">
+              <input type="range" id="price-max" min="0" max="30" step="0.5" value="30">
+              <span id="price-max-label">€ 30+</span>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <h4>Beschikbaarheid</h4>
+            <label class="toggle-label">
+              <input type="checkbox" id="filter-instock">
+              Alleen op voorraad
+            </label>
+          </div>
+
+          <div class="filter-group">
+            <h4>Portie / Eenheid</h4>
+            <select id="filter-unit">
+              <option value="all">Alles tonen</option>
+              <option value="stuk">Per stuk / portie</option>
+              <option value="100g">Per 100 gram</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- Main Grid -->
+        <div class="menu-main">
+          <div class="menu-toolbar">
+            <span id="result-count">0 resultaten</span>
+            <div class="sort-control">
+              <label for="sort-select">Sorteer op:</label>
+              <select id="sort-select">
+                <option value="recommended">Aanbevolen</option>
+                <option value="price-asc">Prijs: laag naar hoog</option>
+                <option value="price-desc">Prijs: hoog naar laag</option>
+                <option value="name-asc">Naam: A–Z</option>
+              </select>
+            </div>
+          </div>
+          <div id="menu-grid" class="menu-grid"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- VIEW 3: BESTELLEN -->
+    <!-- VIEW: BESTELLEN (CART & CHECKOUT) -->
     <section id="view-bestellen" class="view">
-      <h2 class="section-title">Jouw bestelling</h2>
+      <div class="menu-header">
+        <div class="breadcrumbs">Home / Bestellen</div>
+        <h1 class="page-title">Jouw Bestelling</h1>
+      </div>
       <div class="order-layout">
-        <div class="card">
+        <div class="card cart-card">
           <h3>Winkelwagen</h3>
           <div id="cart-items"></div>
-          <p class="total-row">Totaal: <strong id="cart-total">€ 0,00</strong></p>
+          <div class="cart-summary">
+            <p class="total-row">Totaal: <strong id="cart-total">€ 0,00</strong></p>
+          </div>
         </div>
 
-        <form id="order-form" class="card">
+        <form id="order-form" class="card form-card">
           <h3>Afhaalgegevens</h3>
-          <label>
-            Naam
+          <div class="form-group">
+            <label for="customer-name">Naam</label>
             <input type="text" id="customer-name" required placeholder="Bijv. Daan de Vries">
-          </label>
-          <label>
-            Telefoonnummer
-            <input type="tel" id="customer-phone" required placeholder="06-12345678">
-          </label>
-          <label>
-            Gewenste afhaaltijd
-            <input type="time" id="pickup-time" min="12:00" max="20:30" required>
-          </label>
-          <label>
-            Opmerkingen (bijv. extra sambal)
-            <textarea id="order-notes" rows="3"></textarea>
-          </label>
-          <button type="submit" class="btn primary">Bestelling plaatsen</button>
+          </div>
+          <div class="form-group">
+            <label for="customer-phone">Telefoonnummer</label>
+            <input type="tel" id="customer-phone" required placeholder="06 12345678">
+          </div>
+          <div class="form-group">
+            <label for="pickup-time">Gewenste afhaaltijd (Di-Zo 12:00-20:30)</label>
+            <input type="time" id="pickup-time" required>
+            <small id="time-error" class="error-text hidden"></small>
+          </div>
+          <div class="form-group">
+            <label for="order-notes">Opmerkingen (optioneel)</label>
+            <textarea id="order-notes" rows="3" placeholder="Bijv. extra sambal of allergieën"></textarea>
+          </div>
+          <div class="checkout-actions">
+            <button type="submit" class="btn accent full-width">Bestelling plaatsen via WhatsApp</button>
+            <button type="button" id="btn-copy-order" class="btn secondary full-width hidden">Kopieer besteltekst</button>
+          </div>
           <p id="order-feedback" class="feedback" role="status"></p>
         </form>
       </div>
     </section>
 
-    <!-- VIEW 4: VOORRAAD (voor medewerkers) -->
+    <!-- VIEW: VOORRAAD (STAFF) -->
     <section id="view-voorraad" class="view">
-      <h2 class="section-title">Voorraad</h2>
-      <p id="stock-summary"></p>
-      <div class="filter-bar">
+      <div class="menu-header">
+        <h1 class="page-title">Voorraadbeheer</h1>
+        <p id="stock-summary" class="stock-summary"></p>
+      </div>
+      
+      <div class="dashboard-stats">
+        <div class="stat-card">Totaal<strong id="stat-total">0</strong></div>
+        <div class="stat-card out">Uitverkocht<strong id="stat-out">0</strong></div>
+        <div class="stat-card low">Bijna op<strong id="stat-low">0</strong></div>
+        <div class="stat-card ok">Op voorraad<strong id="stat-ok">0</strong></div>
+      </div>
+
+      <div class="admin-toolbar">
+        <input type="text" id="stock-search" placeholder="Zoek gerecht...">
         <select id="stock-filter">
           <option value="alle">Alle gerechten</option>
-          <option value="laag">Alleen uitverkocht of bijna op</option>
+          <option value="actie">Uitverkocht & Bijna op</option>
+          <option value="out">Alleen uitverkocht</option>
         </select>
-        <button id="stock-refresh" class="btn secondary" type="button">Vernieuwen</button>
-        <a id="sheet-link" class="btn primary" href="#" target="_blank" rel="noopener">Voorraad aanpassen in Google Sheet</a>
+        <button id="stock-refresh" class="btn secondary">↻ Vernieuwen</button>
+        <a id="sheet-link" class="btn primary" href="#" target="_blank" rel="noopener">Aanpassen in Sheet</a>
       </div>
-      <div id="stock-list" class="card"></div>
+      <div class="card">
+        <div id="stock-list" class="admin-list"></div>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="batik" aria-hidden="true"></div>
-    <p>Toko Layang Layang Sassenheim · Malaysian & Indonesian food</p>
+    <div class="batik-accent" aria-hidden="true"></div>
+    <div class="footer-content">
+      <p>&copy; 2026 Toko Layang Layang Sassenheim · Malaysian & Indonesian food</p>
+      <button class="btn-text footer-link" data-view="voorraad">Medewerkers Inlog</button>
+    </div>
   </footer>
+
+  <!-- Slide-over Mini Cart (Mobile) -->
+  <div id="mini-cart" class="mini-cart">
+    <div class="mini-cart-header">
+      <h3>Winkelwagen (<span id="mini-cart-count">0</span>)</h3>
+      <button onclick="document.getElementById('mini-cart').classList.remove('open')">✕</button>
+    </div>
+    <div id="mini-cart-items" class="mini-cart-items"></div>
+    <div class="mini-cart-footer">
+      <button class="btn accent full-width" data-view="bestellen" onclick="document.getElementById('mini-cart').classList.remove('open')">Afrekenen — <span id="mini-cart-total">€ 0,00</span></button>
+    </div>
+  </div>
 
   <script src="app.js"></script>
   <script src="beheer.js"></script>

@@ -1,38 +1,81 @@
 (() => {
-  // Link naar de Google Sheet waar de voorraad wordt aangepast (leeg = knop verborgen)
-  const SHEET_EDIT_URL = 'https://docs.google.com/spreadsheets/d/1Kw0f0nWrRohWEpx93LCG4kr3hkgtFECZ7xGRbaDBuB4/edit?gid=2000880436#gid=2000880436';
-
+  const SHEET_EDIT_URL = 'https://docs.google.com/spreadsheets/d/1KjdAtelA08z6f8zrVu1GZxKzV8GqkKmj4UMFK_GupA0/edit?gid=0#gid=0';
+  
   const LABELS = { out: 'Uitverkocht', low: 'Bijna op', ok: 'Op voorraad', untracked: 'Niet bijgehouden' };
-  const status = d => d.stock === null ? 'untracked' : d.stock === 0 ? 'out' : d.stock <= TokoApp.LOW_STOCK ? 'low' : 'ok';
+  
+  function getStatus(d) {
+    if (d.stock === null) return 'untracked';
+    if (d.stock === 0) return 'out';
+    if (d.stock <= TokoApp.LOW_STOCK) return 'low';
+    return 'ok';
+  }
 
-  function render() {
-    const list = document.getElementById('stock-list');
-    const onlyLow = document.getElementById('stock-filter').value === 'laag';
-    const order = { out: 0, low: 1, ok: 2, untracked: 3 };
+  function renderAdminPanel() {
     const menu = TokoApp.getMenu();
+    if (!menu.length) return;
+
+    // Filters
+    const searchQuery = document.getElementById('stock-search').value.toLowerCase();
+    const filterType = document.getElementById('stock-filter').value;
+    
+    // Counters
+    const count = s => menu.filter(d => getStatus(d) === s).length;
+    document.getElementById('stat-total').textContent = menu.length;
+    document.getElementById('stat-out').textContent = count('out');
+    document.getElementById('stat-low').textContent = count('low');
+    document.getElementById('stat-ok').textContent = count('ok');
+
+    // Sort order mapping
+    const order = { out: 0, low: 1, ok: 2, untracked: 3 };
+
     const items = menu
-      .filter(d => !onlyLow || ['out', 'low'].includes(status(d)))
-      .sort((a, b) => order[status(a)] - order[status(b)]);
+      .filter(d => {
+        if (searchQuery && !d.name.toLowerCase().includes(searchQuery)) return false;
+        const s = getStatus(d);
+        if (filterType === 'actie' && !['out', 'low'].includes(s)) return false;
+        if (filterType === 'out' && s !== 'out') return false;
+        return true;
+      })
+      .sort((a, b) => {
+        const orderDiff = order[getStatus(a)] - order[getStatus(b)];
+        return orderDiff !== 0 ? orderDiff : a.name.localeCompare(b.name);
+      });
 
-    const n = s => menu.filter(d => status(d) === s).length;
-    document.getElementById('stock-summary').textContent =
-      `${menu.length} gerechten · ${n('out')} uitverkocht · ${n('low')} bijna op · ${n('untracked')} niet bijgehouden`;
-
+    const list = document.getElementById('stock-list');
     list.innerHTML = items.length ? items.map(d => {
-      const s = status(d);
-      const qty = d.stock === null ? '–' : (d.perGram ? `${d.stock * 100} g` : `${d.stock} ${TokoApp.esc(d.unit)}`);
-      return `<div class="cart-row">
-        <span><strong>${TokoApp.esc(d.name)}</strong><br><small class="unit">${TokoApp.esc(d.category)}</small></span>
-        <span><span class="chip chip-${s}">${LABELS[s]}</span> ${qty}</span>
-      </div>`;
-    }).join('') : '<p>Niets om te tonen.</p>';
+      const s = getStatus(d);
+      const qtyStr = d.stock === null ? '–' : (d.perGram ? `${d.stock * 100}g` : `${d.stock} stuks`);
+      
+      return `
+        <div class="admin-row">
+          <div class="cart-item-info">
+            <h4>${TokoApp.esc(d.name)}</h4>
+            <span class="unit">${TokoApp.esc(d.category)}</span>
+          </div>
+          <div class="cart-item-price">
+            <span class="chip chip-${s}">${LABELS[s]}</span>
+            <span><strong>${qtyStr}</strong></span>
+          </div>
+        </div>`;
+    }).join('') : '<p style="padding: 1rem">Geen gerechten gevonden die aan de filters voldoen.</p>';
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     const link = document.getElementById('sheet-link');
     if (SHEET_EDIT_URL) link.href = SHEET_EDIT_URL; else link.classList.add('hidden');
-    document.getElementById('stock-filter').addEventListener('change', render);
-    document.getElementById('stock-refresh').addEventListener('click', () => TokoApp.refresh());
-    document.addEventListener('menuUpdated', render);
+
+    // Bind inputs
+    document.getElementById('stock-search').addEventListener('input', renderAdminPanel);
+    document.getElementById('stock-filter').addEventListener('change', renderAdminPanel);
+    
+    // Force refresh app state
+    document.getElementById('stock-refresh').addEventListener('click', async () => {
+      const btn = document.getElementById('stock-refresh');
+      btn.textContent = 'Vernieuwen...';
+      await TokoApp.refresh();
+      btn.textContent = '↻ Vernieuwen';
+    });
+
+    document.addEventListener('menuUpdated', renderAdminPanel);
   });
 })();
