@@ -2,8 +2,10 @@ window.TokoApp = (() => {
   // Config
   const ORIGINAL_MENU_URL = 'https://docs.google.com/spreadsheets/d/1KjdAtelA08z6f8zrVu1GZxKzV8GqkKmj4UMFK_GupA0/edit?gid=0#gid=0';
   const LOCAL_CSV_FALLBACK = './Database_Toko_Layang_Layang_-_Menu.csv';
-  const WHATSAPP_NUMBER = '06 82371056';
   const LOW_STOCK = 5;
+  
+  // API Config (Vul hier je backend/webhook in, bijv. Formspree, Make.com of je eigen server)
+  const ORDER_API_URL = ''; 
 
   // Categories Mapping
   const GROUPS = {
@@ -20,12 +22,7 @@ window.TokoApp = (() => {
   let customerInfo = JSON.parse(localStorage.getItem('toko_customer_v1')) || { name: '', phone: '' };
   
   let filterState = {
-    search: '',
-    categories: new Set(),
-    maxPrice: 30,
-    inStockOnly: false,
-    unit: 'all', // 'all', 'stuk', '100g'
-    sortBy: 'recommended'
+    search: '', categories: new Set(), maxPrice: 30, inStockOnly: false, unit: 'all', sortBy: 'recommended'
   };
 
   // 1. Data Normalization & Fetching
@@ -70,13 +67,12 @@ window.TokoApp = (() => {
       text = await res.text();
       if (/^\s*</.test(text)) throw new Error('Returned HTML instead of CSV');
     } catch (err) {
-      console.warn('Google Sheets ophalen mislukt, terugvallen op lokaal CSV-bestand...', err);
+      console.warn('Google Sheets ophalen mislukt, terugvallen op lokaal CSV...', err);
       try {
         const localRes = await fetch(LOCAL_CSV_FALLBACK);
         if (!localRes.ok) throw new Error('Local fallback failed');
         text = await localRes.text();
       } catch (localErr) {
-        console.error('Menu laden volledig mislukt', localErr);
         document.getElementById('menu-grid').innerHTML = '<p>Fout bij laden van menu. Probeer later opnieuw.</p>';
         return;
       }
@@ -110,7 +106,6 @@ window.TokoApp = (() => {
         };
       });
       
-    // Valideer de cart tegen de zojuist ingeladen voorraad
     syncCartToStock(); 
     initUI();
   }
@@ -188,26 +183,20 @@ window.TokoApp = (() => {
 
   function renderMenuGrid() {
     let items = menu.filter(d => {
-      // Search
       if (filterState.search && !(d.name + ' ' + d.desc + ' ' + d.category).toLowerCase().includes(filterState.search)) return false;
-      // Category
       if (filterState.categories.size > 0 && !filterState.categories.has(groupOf(d.category))) return false;
-      // Price
       if (d.price > filterState.maxPrice) return false;
-      // Stock
       if (filterState.inStockOnly && d.stock === 0) return false;
-      // Unit
       if (filterState.unit === 'stuk' && d.perGram) return false;
       if (filterState.unit === '100g' && !d.perGram) return false;
       return true;
     });
 
-    // Sort
     items.sort((a, b) => {
       if (filterState.sortBy === 'price-asc') return a.price - b.price;
       if (filterState.sortBy === 'price-desc') return b.price - a.price;
       if (filterState.sortBy === 'name-asc') return a.name.localeCompare(b.name);
-      return 0; // recommended (original order)
+      return 0;
     });
 
     document.getElementById('menu-counter').textContent = `${menu.filter(d=>d.stock!==0).length} gerechten beschikbaar`;
@@ -242,20 +231,16 @@ window.TokoApp = (() => {
 
   function renderCart() {
     saveState();
-    
-    // Cleanup invalid items
     cart = cart.filter(c => findDish(c.key));
     const totalQty = cart.reduce((s, c) => s + c.qty, 0);
     const totalPrice = cart.reduce((s, c) => s + (findDish(c.key)?.price || 0) * c.qty, 0);
     const totalStr = formatPrice(totalPrice);
 
-    // Update Badges & Totals
     document.getElementById('cart-badge').textContent = totalQty;
     document.getElementById('mini-cart-count').textContent = totalQty;
     document.getElementById('cart-total').textContent = totalStr;
     document.getElementById('mini-cart-total').textContent = totalStr;
 
-    // Render HTML
     const cartHtml = cart.length ? cart.map(c => {
       const d = findDish(c.key);
       return `
@@ -277,14 +262,12 @@ window.TokoApp = (() => {
     document.getElementById('cart-items').innerHTML = cartHtml;
     document.getElementById('mini-cart-items').innerHTML = cartHtml;
     
-    // Sync buttons in menu grids
     if(window.location.hash === '#menu' || window.location.hash === '#home') {
       renderMenuGrid();
       renderHomeCategories();
     }
   }
 
-  // 4. Cart Logic
   function addToCart(key) {
     const d = findDish(key);
     if (!d || stockLeft(d) <= 0) return;
@@ -318,7 +301,6 @@ window.TokoApp = (() => {
     return issues;
   }
 
-  // 5. Filter Actions
   function applyFilters() {
     filterState.search = document.getElementById('menu-search').value.toLowerCase();
     filterState.maxPrice = parseFloat(document.getElementById('price-max').value);
@@ -363,23 +345,14 @@ window.TokoApp = (() => {
     applyFilters();
   }
 
-  // 6. Checkout & Validation
-  function normalizePhone(raw) {
-    const digits = raw.replace(/\D/g, '');
-    if (digits.startsWith('06') && digits.length === 10) return '31' + digits.substring(1);
-    if (digits.startsWith('316')) return digits;
-    return digits; 
-  }
-
   function validatePickupTime(timeStr) {
     const errEl = document.getElementById('time-error');
     errEl.classList.add('hidden');
     
     const date = new Date();
-    const isToday = true; // Simplified: assuming same-day order logic
     
-    if (date.getDay() === 1) { // Monday
-      errEl.textContent = "We zijn op maandag gesloten. Kies a.u.b. een andere dag (via WhatsApp overleg).";
+    if (date.getDay() === 1) {
+      errEl.textContent = "We zijn op maandag gesloten. Neem contact op voor mogelijkheden.";
       errEl.classList.remove('hidden');
       return false;
     }
@@ -391,39 +364,18 @@ window.TokoApp = (() => {
       return false;
     }
 
-    if (isToday) {
-      const nowHours = date.getHours();
-      const nowMins = date.getMinutes();
-      if (hours < nowHours || (hours === nowHours && mins < nowMins)) {
-        errEl.textContent = "De gekozen tijd is al gepasseerd.";
-        errEl.classList.remove('hidden');
-        return false;
-      }
+    const nowHours = date.getHours();
+    const nowMins = date.getMinutes();
+    if (hours < nowHours || (hours === nowHours && mins < nowMins)) {
+      errEl.textContent = "De gekozen tijd is al gepasseerd.";
+      errEl.classList.remove('hidden');
+      return false;
     }
+    
     return true;
   }
 
-  function buildOrderText(orderId) {
-    const v = id => document.getElementById(id).value.trim();
-    const lines = cart.map(c => {
-      const d = findDish(c.key);
-      return `- ${amountStr(d, c.qty)} ${d.name}${d.perGram ? '' : ' (' + d.unit + ')'} – ${formatPrice(d.price * c.qty)}`;
-    });
-    const totalPrice = formatPrice(cart.reduce((s, c) => s + (findDish(c.key)?.price || 0) * c.qty, 0));
-    
-    return [
-      `*Bestelling ${orderId} via Website*`,
-      `Naam: ${v('customer-name')}`,
-      `Telefoon: ${v('customer-phone')}`,
-      `Afhalen om: ${v('pickup-time')}`,
-      '',
-      ...lines,
-      '',
-      `*Totaal: ${totalPrice}*`,
-      v('order-notes') ? `Opmerking: ${v('order-notes')}` : ''
-    ].join('\n').trim();
-  }
-
+  // --- NIEUWE NORMALE CHECKOUT ENGINE ---
   async function submitOrder(e) {
     e.preventDefault();
     const fb = document.getElementById('order-feedback');
@@ -432,55 +384,75 @@ window.TokoApp = (() => {
     if (!cart.length) { fb.textContent = 'Je winkelwagen is leeg.'; return; }
     if (!validatePickupTime(timeVal)) return;
 
-    fb.textContent = 'Voorraad verifiëren...';
+    fb.style.color = 'inherit';
+    fb.textContent = 'Bezig met verwerken...';
     
-    // Sync pre-checkout
+    // Altijd live voorraad checken voor de zekerheid
     await loadMenu(); 
     const issues = syncCartToStock();
     if (issues.length) {
-      fb.textContent = 'Let op: De voorraad is veranderd (' + issues.join(' ') + '). Controleer je mandje.';
+      fb.style.color = '#dc2626';
+      fb.textContent = 'Let op: De voorraad is inmiddels veranderd (' + issues.join(' ') + '). Controleer je mandje.';
       return;
     }
 
-    // Update Customer info
+    // Gegevens opslaan voor volgende keer
     customerInfo.name = document.getElementById('customer-name').value;
     customerInfo.phone = document.getElementById('customer-phone').value;
     saveState();
 
     const orderId = '#LL-' + Math.floor(1000 + Math.random() * 9000);
-    const orderText = buildOrderText(orderId);
-    const phone = normalizePhone(WHATSAPP_NUMBER);
-    const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(orderText)}`;
-
-    // Optional: Log to webhook if implemented later
-    // if(ORDER_WEBHOOK_URL) fetch(ORDER_WEBHOOK_URL, { method: 'POST', body: JSON.stringify({id: orderId, cart, customerInfo}) });
-
-    // Show fallback copy button
-    const copyBtn = document.getElementById('btn-copy-order');
-    copyBtn.classList.remove('hidden');
-    copyBtn.onclick = () => {
-      navigator.clipboard.writeText(orderText);
-      copyBtn.textContent = 'Gekopieerd!';
-      setTimeout(() => copyBtn.textContent = 'Kopieer besteltekst', 2000);
+    const orderPayload = {
+      orderId: orderId,
+      customer: {
+        name: customerInfo.name,
+        phone: customerInfo.phone
+      },
+      pickupTime: timeVal,
+      notes: document.getElementById('order-notes').value,
+      items: cart.map(c => {
+        const d = findDish(c.key);
+        return { naam: d.name, aantal: c.qty, prijs: d.price, eenheid: d.unit };
+      }),
+      total: cart.reduce((s, c) => s + (findDish(c.key)?.price || 0) * c.qty, 0)
     };
 
-    // Clear cart & Redirect
+    // --- Optie A: Order verzenden naar je Backend / Webhook / Mail ---
+    if (ORDER_API_URL) {
+      try {
+        await fetch(ORDER_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload)
+        });
+      } catch (err) {
+        console.error("Order verzenden mislukt", err);
+        fb.style.color = '#dc2626';
+        fb.textContent = 'Er ging iets mis met de verbinding. Probeer het opnieuw of bel ons even.';
+        return;
+      }
+    }
+
+    // --- Optie B: Externe bestelsite direct openen ---
+    // window.location.href = "https://sitedish.nl/tokolayanglayang"; 
+    // (haal de "//" hierboven weg als je wil dat de winkelwagen meteen doorstuurt naar een extern systeem)
+
+    // Maak mandje leeg en toon succesmelding
     cart = [];
     saveState();
     renderCart();
     
-    fb.textContent = 'Bestelling aangemaakt! WhatsApp wordt geopend...';
-    setTimeout(() => window.open(waUrl, '_blank'), 500);
+    fb.style.color = '#059669';
+    fb.textContent = `Bedankt, ${customerInfo.name}! Je bestelling (${orderId}) is succesvol geplaatst. We zien je om ${timeVal}.`;
+    e.target.reset(); // Maak formulier leeg
   }
 
-  // 7. Initialization
   function initUI() {
     renderSidebarFilters();
     renderHomeCategories();
     renderMenuGrid();
     renderCart();
     
-    // Fill customer defaults
     if (customerInfo.name) document.getElementById('customer-name').value = customerInfo.name;
     if (customerInfo.phone) document.getElementById('customer-phone').value = customerInfo.phone;
 
@@ -488,34 +460,27 @@ window.TokoApp = (() => {
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
-    // Navigation routing
     document.addEventListener('click', e => {
       const t = e.target.closest('[data-view]');
       if (t) switchView(t.dataset.view);
     });
 
-    // Filter Bindings
     ['menu-search', 'price-max', 'filter-instock', 'filter-unit', 'sort-select'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', applyFilters);
     });
     
-    // Enter on Hero Search
     document.getElementById('hero-search-input')?.addEventListener('keypress', e => {
       if (e.key === 'Enter') searchFromHero();
     });
 
-    // Form
     document.getElementById('order-form')?.addEventListener('submit', submitOrder);
 
-    // Initial Routing based on Hash
     const hash = window.location.hash.replace('#', '');
     switchView(['home', 'menu', 'bestellen', 'voorraad'].includes(hash) ? hash : 'home');
 
-    // Start
     await loadMenu();
   });
 
-  // Export internal functions for HTML triggers
   return {
     getMenu,
     LOW_STOCK,
