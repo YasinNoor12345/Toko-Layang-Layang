@@ -1,11 +1,11 @@
 window.TokoApp = (() => {
   // Config
-  const ORIGINAL_MENU_URL = 'https://docs.google.com/spreadsheets/d/1KjdAtelA08z6f8zrVu1GZxKzV8GqkKmj4UMFK_GupA0/edit?gid=0#gid=0';
+  const ORIGINAL_MENU_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS6sY-e9Yj4q--GAjYbhUn3glvKRTITsl1BAjUJYU9d-VqIc2YpC7xOeTK6IMB9iQ-ZT_wd03XAEuxH/pub?gid=0&single=true&output=csv';
   const LOCAL_CSV_FALLBACK = './Database_Toko_Layang_Layang_-_Menu.csv';
   const LOW_STOCK = 5;
 
   // Plak hier de Web-app URL (/exec) van je Google Apps Script
-  const ORDER_API_URL = 'https://script.google.com/a/macros/fiorettileerling.nl/s/AKfycbzk_V5FoV0cjZxqjs5EBHl5KxrZOBPt-vqVKnps10V7J1Q8NXZQrrG5Dr4oqt9tnuqI/exec';
+  const ORDER_API_URL = 'https://script.google.com/macros/s/AKfycbwcarr_-LozrAQORmIaHIBO3QsLrgl0pO-Vq3FArp5ShgWQSTGIQUM_xAFW6bL4wUk7/exec';
 
   const GROUPS = {
     'Vlees, vis & saté': ['Vlees', 'Vis', "Gamba's", 'Saté (Kip)', 'Saté (Geit)'],
