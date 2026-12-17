@@ -1,6 +1,6 @@
 window.TokoApp = (() => {
   // Config
-  const ORIGINAL_MENU_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS6sY-e9Yj4q--GAjYbhUn3glvKRTITsl1BAjUJYU9d-VqIc2YpC7xOeTK6IMB9iQ-ZT_wd03XAEuxH/pub?gid=0&single=true&output=csv';
+  const ORIGINAL_MENU_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ71z-VERKLsagUOcuqCeDEO4JccBa33Be4StCU_V6TEHVlyvSfh2LGIjMcxMZEEJPK9hl4nl1PXAtt/pubhtml?gid=0&single=true';
   const LOCAL_CSV_FALLBACK = './Database_Toko_Layang_Layang_-_Menu.csv';
   const LOW_STOCK = 5;
 
